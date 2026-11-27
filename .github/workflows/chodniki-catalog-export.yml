@@ -58,14 +58,14 @@ jobs:
 
       - name: Run catalog crawl
         run: |
-          MODE="\${{ inputs.crawl_mode }}"
-          PRODUCTS="\${{ inputs.max_products }}"
-          PAGES="\${{ inputs.max_pages }}"
+          MODE="${{ inputs.crawl_mode }}"
+          PRODUCTS="${{ inputs.max_products }}"
+          PAGES="${{ inputs.max_pages }}"
           if [ "$MODE" = "full" ]; then
             PRODUCTS=999999
           fi
           python catalog-exporter/catalog_exporter.py \
-            --site "\${{ inputs.site_url }}" \
+            --site "${{ inputs.site_url }}" \
             --mode "$MODE" \
             --max-products "$PRODUCTS" \
             --max-pages "$PAGES" \
@@ -75,6 +75,6 @@ jobs:
         if: always() && hashFiles('chodniki-catalog.xlsx') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: chodniki-catalog-\${{ inputs.crawl_mode }}-\${{ github.run_number }}
+          name: chodniki-catalog-${{ inputs.crawl_mode }}-${{ github.run_number }}
           path: chodniki-catalog.xlsx
           retention-days: 30
