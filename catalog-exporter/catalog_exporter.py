@@ -285,6 +285,17 @@ def workbook_export(products,categories,errors,pages,sitemap_count,output,site,m
                 if v["confidence"]=="explicit": wsW.append(wcrow("variation",v["sku"],v["name"],p["sku"],v["price"],v["attributes"],""))
                 # Do not export inferred combinations as WooCommerce child rows; they lack confirmed SKUs and prices.
         else: wsW.append(wcrow("simple",p["sku"],p["name"],"",p["price"],{},""))
+    # Flag source identifiers reused across distinct products (including explicit variants).
+    sku_owners={}
+    for product in products:
+        identifiers=[product.get("sku","")]+[v.get("sku","") for v in product.get("variants",[]) if v.get("confidence")=="explicit"]
+        for identifier in identifiers:
+            identifier=clean(identifier)
+            if not identifier: continue
+            owner=sku_owners.get(identifier)
+            if owner and owner["product_id"]!=product["product_id"]:
+                wsQ.append(["HIGH","SKU reused across products",product["product_id"],product["name"],identifier,product["source_url"],"Also appears on "+owner["name"]+" ("+owner["source_url"]+")"])
+            else: sku_owners[identifier]={"product_id":product["product_id"],"name":product["name"],"source_url":product["source_url"]}
     for url,msg in errors: wsQ.append(["MEDIUM","Page fetch failed","","","","",url+" — "+msg])
     if not products: wsQ.append(["HIGH","No products extracted","","","","","No product pages recognized. Inspect the site-specific discovery rules."])
     summary=[["Catalog export report","Value"],["Site",site],["Mode",mode],["Run timestamp (UTC)",datetime.now(timezone.utc).isoformat()],["Pages visited",pages],["Sitemap URLs discovered",sitemap_count],["Products extracted",len(products)],["Variation records",sum(len(p["variants"]) for p in products)],["Category/navigation pages",len(categories)],["Fetch errors",len(errors)],["Maximum page limit",max_pages],["Important","Review Quality Control and verify inferred variations before import."]]
