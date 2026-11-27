@@ -166,7 +166,7 @@ def parse_product(soup,url,ld):
     title=extract_meta(soup,[("h1",None),("meta[property='og:title']","content"),("meta[name='title']","content"),("title",None)])
     sku=extract_meta(soup,[("[itemprop='sku']",None),("meta[itemprop='sku']","content"),("meta[property='product:retailer_item_id']","content"),(".product-reference span",None),(".product-reference",None),("[data-product-reference]","data-product-reference")])
     brand=extract_meta(soup,[("[itemprop='brand']",None),("meta[property='product:brand']","content"),(".product-manufacturer",None),(".manufacturer",None)])
-    description=extract_meta(soup,[("meta[name='description']","content"),("[itemprop='description']",None),(".product-description",None),("#description",None)])
+    description=extract_meta(soup,[("#description",None),(".product-description",None),("[itemprop='description']",None),("meta[name='description']","content")])
     short_desc=extract_meta(soup,[(".product-description-short",None),("meta[name='description']","content")])
     breadcrumb=[]
     for n in soup.select(".breadcrumb li, .breadcrumb a, nav[aria-label*=breadcrumb] a"):
@@ -221,8 +221,7 @@ def make_variants(p):
     for combo in itertools.product(*(g["values"] for g in groups)):
         attrs={groups[i]["name"]:combo[i]["label"] for i in range(len(groups))}
         key="|".join(groups[i]["name"]+":"+combo[i]["value"] for i in range(len(groups)))
-        combo_prices=[x.get("price") for x in combo if x.get("price")]
-        out.append({"parent_id":p["product_id"],"variation_id":stable_id("V",p["source_url"]+"|"+key),"sku":"","name":p["name"]+" — "+" / ".join(attrs.values()),"price":parse_price(combo_prices[0]) if combo_prices else "","currency":p["currency"],"stock":"","attributes":attrs,"source":"option-values","confidence":"review-inferred"})
+        out.append({"parent_id":p["product_id"],"variation_id":stable_id("V",p["source_url"]+"|"+key),"sku":"","name":p["name"]+" — "+" / ".join(attrs.values()),"price":"","currency":p["currency"],"stock":"","attributes":attrs,"source":"option-values","confidence":"review-inferred"})
     return out
 
 def skip_url(url,base):
@@ -284,7 +283,7 @@ def workbook_export(products,categories,errors,pages,sitemap_count,output,site,m
             wsW.append(wcrow("variable",p["sku"],p["name"],"","",attrs,"Review variation mapping"))
             for v in vs:
                 if v["confidence"]=="explicit": wsW.append(wcrow("variation",v["sku"],v["name"],p["sku"],v["price"],v["attributes"],""))
-                elif v["confidence"]=="review-inferred": wsW.append(wcrow("variation",v["sku"],v["name"],p["sku"],v["price"],v["attributes"],"INFERRED — verify before import"))
+                # Do not export inferred combinations as WooCommerce child rows; they lack confirmed SKUs and prices.
         else: wsW.append(wcrow("simple",p["sku"],p["name"],"",p["price"],{},""))
     for url,msg in errors: wsQ.append(["MEDIUM","Page fetch failed","","","","",url+" — "+msg])
     if not products: wsQ.append(["HIGH","No products extracted","","","","","No product pages recognized. Inspect the site-specific discovery rules."])
