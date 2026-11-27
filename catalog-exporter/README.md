@@ -2,6 +2,9 @@
 
 A standalone, GitHub Actions-powered catalog extractor for https://eu.chodniki.com/. It runs in GitHub's hosted runner; no local computer, terminal, or installation is required.
 
+
+This first version deliberately does **not** deploy the Firecrawl server or use a paid Firecrawl API. It uses a lightweight Python fetcher inside the existing repository's GitHub Actions runner to keep the first test simple and cost-free. If the target site's pages require browser rendering or variant APIs, we will improve the extractor after checking the sample.
+
 ## Run it from GitHub
 
 1. Open this repository → **Actions**.
