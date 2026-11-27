@@ -56,6 +56,9 @@ jobs:
       - name: Install exporter dependencies
         run: pip install -r catalog-exporter/requirements.txt
 
+      - name: Run offline exporter tests
+        run: python -m unittest catalog-exporter/test_catalog_exporter.py
+
       - name: Run catalog crawl
         run: |
           MODE="${{ inputs.crawl_mode }}"
